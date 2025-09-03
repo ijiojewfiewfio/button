@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>World's Most Annoying Game — Global Button</title>
+  <style>
+    body {margin:0;height:100vh;background:#111;color:#eee;font-family:sans-serif}
+    #elusiveBtn {position:fixed;padding:18px 24px;border:none;border-radius:10px;background:#ff4455;color:#fff;font-weight:bold;cursor:pointer;transition:left .15s, top .15s;z-index:9999}
+    #counter {position:fixed;top:10px;left:10px;font-size:16px;color:#ccc;z-index:10000}
+    #controls {position:fixed;top:10px;right:10px;display:flex;gap:6px;align-items:center;z-index:10000}
+    button {cursor:pointer}
+  </style>
+</head>
+<body>
+  <div id="counter">Clicks: 0</div>
+  <div id="controls">
+    <button id="startBtn">Start</button>
+    <button id="resetBtn">Reset</button>
+  </div>
+  <button id="elusiveBtn">PRESS ME</button>
+
+  <script>
+    const btn = document.getElementById('elusiveBtn');
+    const startBtn = document.getElementById('startBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const counter = document.getElementById('counter');
+
+    let running = false;
+    let clicks = 0;
+
+    function updateCounter(){ counter.textContent = `Clicks: ${clicks}`; }
+
+    function moveRandom(){
+      const nx = Math.random() * (window.innerWidth - btn.offsetWidth);
+      const ny = Math.random() * (window.innerHeight - btn.offsetHeight);
+      btn.style.left = nx + 'px';
+      btn.style.top = ny + 'px';
+    }
+
+    // Initialize in center
+    btn.style.left = (window.innerWidth - btn.offsetWidth)/2 + 'px';
+    btn.style.top = (window.innerHeight - btn.offsetHeight)/2 + 'px';
+
+    // Move button when mouse is near
+    document.addEventListener('mousemove', e=>{
+      if(!running) return;
+      const bx = btn.offsetLeft + btn.offsetWidth/2;
+      const by = btn.offsetTop + btn.offsetHeight/2;
+      const dist = Math.hypot(bx - e.clientX, by - e.clientY);
+      if(dist < 150){ moveRandom(); }
+    });
+
+    // Click handler works anywhere, increments counter
+    btn.addEventListener('click', e=>{
+      if(!running) return;
+      clicks++;
+      updateCounter();
+      alert(`You clicked it! Total clicks: ${clicks}`);
+    });
+
+    // Start & Reset buttons
+    startBtn.addEventListener('click', ()=>{ running=true; clicks=0; updateCounter(); moveRandom(); });
+    resetBtn.addEventListener('click', ()=>{ running=false; clicks=0; updateCounter(); moveRandom(); });
+
+    window.addEventListener('resize', moveRandom);
+  </script>
+</body>
+</html>
